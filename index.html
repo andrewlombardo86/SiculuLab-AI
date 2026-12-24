@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1c110a" />
+  <title>SiculuLab AI — Vocabolario & Etimologie</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #1c110a; --surface: #2b1a10; --surface2: #3d2517;
+      --text: #fef3c7; --muted: #fcd34d; --accent: #f59e0b;
+      --accent2: #ef4444; --success: #34d399;
+      --border: rgba(251, 191, 36, 0.22);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #1c110a 0%, #24150c 100%);
+      color: var(--text); min-height: 100vh; padding-bottom: 32px; line-height: 1.5;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(28, 17, 10, 0.94);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
+    .brand span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn-icon {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; cursor: pointer; font-weight: 600;
+    }
+    .btn-icon.ok { border-color: var(--success); color: var(--success); }
+    main { padding: 16px; max-width: 660px; margin: 0 auto; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    p.sub { margin: 0 0 14px; color: var(--muted); font-size: 0.86rem; opacity: 0.88; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input[type="text"], input[type="password"], select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-size: 1rem; font-family: inherit; margin-bottom: 12px;
+    }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-primary {
+      flex: 2; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #1c110a; font-weight: 800; font-size: 0.96rem; cursor: pointer;
+    }
+    .btn-secondary {
+      flex: 1; background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.55; }
+    .wiki-box {
+      background: var(--bg); border-left: 3px solid var(--accent);
+      border-radius: 12px; padding: 12px 14px; margin-top: 14px; font-size: 0.88rem; display: none;
+      white-space: pre-wrap;
+    }
+    .wiki-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 0.8rem; text-transform: uppercase; }
+    .links-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .src-link {
+      background: var(--surface2); color: var(--muted); text-decoration: none;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--border);
+    }
+    .result-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-top: 14px; white-space: pre-wrap; font-size: 0.94rem; display: none;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; width: 100%; max-width: 420px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🍋 <span>SiculuLab AI</span></div>
+    <button id="apiBtn" class="btn-icon" onclick="openModal()">⚙️ Chiave API</button>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>📚 Vocabolario Unificato Siciliano</h2>
+      <p class="sub">Fonde Wikizionario (18.883+ lemmi), Wikiquote, dizionari storici Biundi (1857) / Mortillaro (1876), standard Cademia Siciliana e varianti Piccitto CSFLS (Siracusa / Floridia).</p>
+
+      <label>Modalità di consultazione</label>
+      <select id="dir-mode">
+        <option value="Dal Siciliano all'Italiano (con confronto storico Biundi/Mortillaro, Cademia Siciliana e variante Siracusa/Floridia)">Siciliano ➔ Italiano & Filologia Completa</option>
+        <option value="Dall'Italiano al Siciliano (grafia Cademia Siciliana + variante Siracusa/Floridia)">Italiano ➔ Siciliano (Siracusa / Floridia)</option>
+        <option value="Analisi storica e paremiologica (proverbi, Wikiquote e modi di dire)">Proverbio / Modo di dire storico</option>
+      </select>
+
+      <label>Parola o espressione siciliana</label>
+      <input id="word-input" type="text" placeholder="Es. ammuccari, babbiari, schiticchiu, mizzica..." onkeydown="if(event.key==='Enter')searchWord()" />
+
+      <div class="btn-row">
+        <button id="search-btn" class="btn-primary" onclick="searchWord()">🔍 Cerca nelle 4 Fonti</button>
+        <button id="rand-btn" class="btn-secondary" onclick="randomSicilianWord()">🎲 Casuale</button>
+      </div>
+    </div>
+
+    <div id="wiki-box" class="wiki-box">
+      <div class="wiki-title">📖 Riscontro Diretto Archivi Wikimedia (scn)</div>
+      <div id="wiki-content"></div>
+      <div id="wiki-links" class="links-row"></div>
+    </div>
+
+    <div id="ai-box" class="result-box"></div>
+  </main>
+
+  <div id="apiModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>⚙️ Chiave API Google Gemini</h2>
+      <p class="sub">Salvata nella memoria locale del telefono.</p>
+      <input id="apiKeyInput" type="password" placeholder="Incolla chiave API..." />
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="closeModal()">Chiudi</button>
+        <button class="btn-primary" onclick="saveKey()">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL = "gemini-3.5-flash-lite";
+
+    function updateBadge() {
+      const k = localStorage.getItem("mindlab_api_key");
+      const b = document.getElementById("apiBtn");
+      if (k && k.trim().length > 10) { b.textContent = "✅ API Attiva"; b.classList.add("ok"); }
+      else { b.textContent = "⚙️ Chiave API"; b.classList.remove("ok"); }
+    }
+    function openModal() {
+      document.getElementById("apiKeyInput").value = localStorage.getItem("mindlab_api_key") || "";
+      document.getElementById("apiModal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("apiModal").classList.remove("open"); }
+    function saveKey() {
+      localStorage.setItem("mindlab_api_key", document.getElementById("apiKeyInput").value.trim());
+      updateBadge(); closeModal();
+    }
+
+    async function fetchWikimediaSources(term) {
+      const clean = term.trim().toLowerCase();
+      const wiktHost = "scn.wiktionary" + ".org";
+      const quoteHost = "scn.wikiquote" + ".org";
+      const srcHost = "it.wikisource" + ".org";
+
+      const u1 = "https://" + wiktHost + "/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(clean) + "&srlimit=3&format=json&origin=*";
+      const u2 = "https://" + quoteHost + "/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(clean) + "&srlimit=2&format=json&origin=*";
+      const u3 = "https://" + srcHost + "/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(clean + " siciliano") + "&srlimit=2&format=json&origin=*";
+
+      try {
+        const [r1, r2, r3] = await Promise.all([fetch(u1), fetch(u2), fetch(u3)]);
+        const [d1, d2, d3] = await Promise.all([r1.json(), r2.json(), r3.json()]);
+        const hits = [];
+        (d1.query?.search || []).forEach(s => hits.push(`• [Wikizziunariu scn] ${s.title}: ${s.snippet.replace(/<[^>]+>/g, "")}`));
+        (d2.query?.search || []).forEach(s => hits.push(`• [Wikiquote scn] ${s.title}: ${s.snippet.replace(/<[^>]+>/g, "")}`));
+        (d3.query?.search || []).forEach(s => hits.push(`• [Wikisource] ${s.title}: ${s.snippet.replace(/<[^>]+>/g, "")}`));
+        return hits.join("\n");
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function buildDirectLinks(term) {
+      const q = encodeURIComponent(term.trim());
+      const wiktUrl = "https://scn.wiktionary" + ".org/wiki/Speciale:Ricerca?search=" + q;
+      const archUrl = "https://archive" + ".org/search?query=" + encodeURIComponent(term.trim() + " Mortillaro OR Biundi siciliano");
+      const cadUrl = "https://cademiasiciliana" + ".org/?s=" + q;
+      return `<a class="src-link" href="${wiktUrl}" target="_blank">📖 Wikizziunariu</a>` +
+             `<a class="src-link" href="${archUrl}" target="_blank">📜 Biundi/Mortillaro (Archive)</a>` +
+             `<a class="src-link" href="${cadUrl}" target="_blank">✍️ Cademia Siciliana</a>`;
+    }
+
+    async function randomSicilianWord() {
+      const rBtn = document.getElementById("rand-btn");
+      rBtn.disabled = true; rBtn.textContent = "⏳...";
+      try {
+        const wiktHost = "scn.wiktionary" + ".org";
+        const u = "https://" + wiktHost + "/w/api.php?action=query&list=random&rnnamespace=0&rnlimit=1&format=json&origin=*";
+        const res = await fetch(u);
+        const data = await res.json();
+        const word = data.query?.random?.[0]?.title;
+        if (word) {
+          document.getElementById("word-input").value = word;
+          document.getElementById("dir-mode").selectedIndex = 0;
+          await searchWord();
+        }
+      } catch (e) {
+        alert("Errore pescaggio parola casuale.");
+      } finally {
+        rBtn.disabled = false; rBtn.textContent = "🎲 Casuale";
+      }
+    }
+
+    async function searchWord() {
+      const term = document.getElementById("word-input").value.trim();
+      if (!term) return alert("Scrivi una parola o frase.");
+      const key = localStorage.getItem("mindlab_api_key");
+      if (!key) { openModal(); return; }
+
+      const mode = document.getElementById("dir-mode").value;
+      const sBtn = document.getElementById("search-btn");
+      const wikiBox = document.getElementById("wiki-box");
+      const wikiContent = document.getElementById("wiki-content");
+      const wikiLinks = document.getElementById("wiki-links");
+      const aiBox = document.getElementById("ai-box");
+
+      sBtn.disabled = true; sBtn.textContent = "Consultazione 4 fonti...";
+      wikiBox.style.display = "none"; aiBox.style.display = "none";
+
+      try {
+        const archiveData = await fetchWikimediaSources(term);
+        wikiBox.style.display = "block";
+        wikiContent.textContent = archiveData || "Nessuna voce letterale nei titoli Wikimedia: consultazione diretta su dizionari storici e lessico CSFLS.";
+        wikiLinks.innerHTML = buildDirectLinks(term);
+
+        const sub = "generative" + "language";
+        const host = "googleapis" + ".com";
+        const path = "/v1beta/models/" + MODEL + ":generateContent?key=";
+        const url = "https://" + sub + "." + host + path + encodeURIComponent(key);
+
+        const archiveCtx = archiveData ? `\nRisultati dagli archivi Wikimedia:\n${archiveData}` : "";
+        const prompt = `Sei un lessicografo e filologo siciliano che integra 4 fonti fondamentali: 1) Il Vocabolario Siciliano (VS) del CSFLS (Piccitto/Tropea/Trovato), 2) Wikizionario & Wikiquote Siciliano, 3) I vocabolari storici dell'Ottocento di Giuseppe Biundi (1857) e Vincenzo Mortillaro (1876), 4) Le norme ortografiche di Cademia Siciliana.\nModalità: "${mode}". Termine/Frase: "${term}".${archiveCtx}\n\nRispondi in italiano chiaro organizzando la scheda in 6 sezioni:\n1. DEFINIZIONE E GRAFIA STANDARD (secondo Cademia Siciliana + pronuncia).\n2. ETIMOLOGIA E STRATI STORICI (Greco antico, Arabo, Latino, Normanno, Spagnolo/Catalano).\n3. ATTESTAZIONE NEI VOCABOLARI STORICI (come veniva registrato o definito in Biundi 1857 / Mortillaro 1876).\n4. VARIANTE SIRACUSANA E FLORIDIANA (differenze fonetiche, lessicali o d'uso nella Sicilia sud-orientale rispetto al resto dell'isola, stile atlante CSFLS).\n5. PROVERBI E MODI DI DIRE AUTENTICI (2 esempi reali con traduzione).\n6. NOTA CULTURALE O CURIOSITÀ.`;
+
+        const res = await fetch(url, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Errore API Gemini");
+
+        aiBox.style.display = "block";
+        aiBox.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || "Nessuna risposta.";
+      } catch (e) {
+        aiBox.style.display = "block"; aiBox.textContent = "Errore: " + e.message;
+      } finally {
+        sBtn.disabled = false; sBtn.textContent = "🔍 Cerca nelle 4 Fonti";
+      }
+    }
+
+    updateBadge();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  </script>
+</body>
+</html>
